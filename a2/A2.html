@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نموذج تسجيل دخول متحرك</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0b0a0a;
+      color: #fff;
+    }
+
+    /* الحاوية الرئيسية */
+    .auth-card {
+      position: relative;
+      width: 780px;
+      max-width: 95vw;
+      height: 440px;
+      background: #141212;
+      border: 1px solid rgba(255, 115, 36, 0.35);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    /* الخلفية المنقسمة المتحركة */
+    .auth-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #e06319, #3b1506);
+      clip-path: polygon(0 0, 52% 0, 66% 100%, 0 100%);
+      transition: clip-path 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    /* تحريك الخلفية المنقسمة عند التبديل لوضع إنشاء الحساب */
+    .auth-card.signup-mode::before {
+      clip-path: polygon(48% 0, 100% 0, 100% 100%, 34% 100%);
+    }
+
+    /* اللوحات الداخلية (نموذج + ترحيب) */
+    .panel {
+      position: absolute;
+      top: 0;
+      width: 50%;
+      height: 100%;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    /* وضع تسجيل الدخول (الافتراضي) */
+    .login-form { left: 0; }
+    .login-info { right: 0; text-align: left; }
+
+    /* وضع إنشاء الحساب */
+    .signup-form { right: 0; pointer-events: none; }
+    .signup-info { left: 0; text-align: right; pointer-events: none; }
+
+    /* تنسيق العناصر القابلة للحركة المتدرجة */
+    .anim {
+      transition: transform 0.6s ease, opacity 0.6s ease, filter 0.6s ease;
+      transition-delay: calc(var(--i) * 70ms);
+    }
+
+    /* الحالة الافتراضية: إظهار Login وإخفاء Signup */
+    .login-form .anim,
+    .login-info .anim {
+      opacity: 1;
+      transform: translateX(0);
+      filter: blur(0);
+    }
+
+    .signup-form .anim {
+      opacity: 0;
+      transform: translateX(40px);
+      filter: blur(6px);
+    }
+
+    .signup-info .anim {
+      opacity: 0;
+      transform: translateX(-40px);
+      filter: blur(6px);
+    }
+
+    /* عند تفعيل .signup-mode: عكس الظهور والاختفاء */
+    .auth-card.signup-mode .login-form,
+    .auth-card.signup-mode .login-info {
+      pointer-events: none;
+    }
+
+    .auth-card.signup-mode .signup-form,
+    .auth-card.signup-mode .signup-info {
+      pointer-events: auto;
+    }
+
+    .auth-card.signup-mode .login-form .anim {
+      opacity: 0;
+      transform: translateX(-40px);
+      filter: blur(6px);
+    }
+
+    .auth-card.signup-mode .login-info .anim {
+      opacity: 0;
+      transform: translateX(40px);
+      filter: blur(6px);
+    }
+
+    .auth-card.signup-mode .signup-form .anim,
+    .auth-card.signup-mode .signup-info .anim {
+      opacity: 1;
+      transform: translateX(0);
+      filter: blur(0);
+    }
+
+    /* تنسيقات الحقول والأزرار */
+    h2 {
+      font-size: 1.8rem;
+      margin-bottom: 16px;
+    }
+
+    p {
+      color: #e2d5ce;
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      color: #fff;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #e06319;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #e06319, #b5450b);
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .switch-text {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: #bbb;
+    }
+.switch-btn {
+      background: none;
+      border: none;
+      color: #ff8c42;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="auth-card" id="authCard">
+    <!-- نموذج تسجيل الدخول -->
+    <div class="panel login-form">
+      <h2 class="anim" style="--i: 0">تسجيل الدخول</h2>
+      <input class="anim" style="--i: 1" type="text" placeholder="اسم المستخدم" />
+      <input class="anim" style="--i: 2" type="password" placeholder="كلمة المرور" />
+      <button class="btn anim" style="--i: 3">دخول</button>
+      <div class="switch-text anim" style="--i: 4">
+        ليس لديك حساب؟ <button class="switch-btn" id="toSignup">إنشاء حساب</button>
+      </div>
+    </div>
+
+    <!-- رسالة الترحيب لوضع تسجيل الدخول -->
+    <div class="panel login-info">
+      <h2 class="anim" style="--i: 0">أهلاً بعودتك!</h2>
+      <p class="anim" style="--i: 1">سجّل دخولك لمتابعة مشاريعك وتخصيص حركات واجهتك بكل مرونة.</p>
+    </div>
+
+    <!-- نموذج إنشاء الحساب -->
+    <div class="panel signup-form">
+      <h2 class="anim" style="--i: 0">حساب جديد</h2>
+      <input class="anim" style="--i: 1" type="text" placeholder="اسم المستخدم" />
+      <input class="anim" style="--i: 2" type="email" placeholder="البريد الإلكتروني" />
+      <input class="anim" style="--i: 3" type="password" placeholder="كلمة المرور" />
+      <button class="btn anim" style="--i: 4">تسجيل</button>
+      <div class="switch-text anim" style="--i: 5">
+        لديك حساب بالفعل؟ <button class="switch-btn" id="toLogin">تسجيل الدخول</button>
+      </div>
+    </div>
+
+    <!-- رسالة الترحيب لوضع إنشاء الحساب -->
+    <div class="panel signup-info">
+      <h2 class="anim" style="--i: 0">مرحباً بك معنا!</h2>
+      <p class="anim" style="--i: 1">أنشئ حسابك الآن وابدأ بتجربة التأثيرات البصرية والانتقالات الانسيابية.</p>
+    </div>
+  </div>
+
+  <script>
+    const authCard = document.getElementById("authCard");
+    const toSignup = document.getElementById("toSignup");
+    const toLogin = document.getElementById("toLogin");
+
+    toSignup.addEventListener("click", () => {
+      authCard.classList.add("signup-mode");
+    });
+
+    toLogin.addEventListener("click", () => {
+      authCard.classList.remove("signup-mode");
+    });
+  </script>
+
+</body>
+</html>
